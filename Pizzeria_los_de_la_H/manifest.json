@@ -1,0 +1,20 @@
+{
+    "name": "Pizzería Los de la H",
+    "short_name": "Los de la H",
+    "start_url": "/index.html",
+    "display": "standalone",
+    "background_color": "#f5f5dc",
+    "theme_color": "#b71c1c",
+    "icons": [
+        {
+            "src": "images/pizza-icon-192.png",
+            "sizes": "192x192",
+            "type": "image/png"
+        },
+        {
+            "src": "images/pizza-icon-512.png",
+            "sizes": "512x512",
+            "type": "image/png"
+        }
+    ]
+}

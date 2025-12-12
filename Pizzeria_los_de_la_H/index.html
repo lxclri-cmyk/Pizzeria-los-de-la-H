@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Pizzería Los de la H</title>
+    
+    <link rel="manifest" href="manifest.json"> 
+    
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"/>
+    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+    <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+    
+    <style>
+        /* CSS CONSOLIDADO */
+        body { font-family: Arial, sans-serif; background:#f5f5dc; margin:0; }
+        
+        /* Estilos del header */
+        header {
+            padding:20px;
+            background:#6d4c41;
+            color: #f5f5dc;
+            display: flex;
+            flex-direction: column; 
+            align-items: center; 
+            position: relative;
+        }
+        header h1, header p {
+            text-align: center;
+            margin: 0; 
+        }
+        
+        /* 🛒 ESTILO PARA EL CARRITO FLOTANTE */
+        .floating-cart { 
+            position: fixed; 
+            bottom: 30px;    
+            right: 30px;     
+            z-index: 1000;   
+            background: #b71c1c; 
+            color: white;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+            transition: transform 0.3s, opacity 0.3s, background-color 0.2s;
+            opacity: 0; 
+            transform: scale(0.8); 
+        }
+
+        .floating-cart:hover {
+            background-color: #8d1616;
+            transform: scale(1.0);
+        }
+
+        .floating-cart .fa-shopping-cart {
+            font-size: 24px;
+        }
+        
+        .floating-cart .cart-count {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background-color: #6d4c41; 
+            color: white;
+            border-radius: 50%;
+            padding: 2px 6px;
+            font-size: 12px;
+            line-height: 1;
+        }
+        
+        /* Estilos de navegación y secciones */
+        nav { background:#8d6e63; padding:10px; display:flex; justify-content:center; gap:20px; }
+        nav a { color:white; text-decoration:none; font-weight:bold; cursor:pointer; }
+        nav a:hover { color:#b71c1c; }
+        .section { padding:40px 20px; max-width:1100px; margin:auto; }
+
+        .menu-section {
+            background: url("https://www.toptal.com/designers/subtlepatterns/uploads/wood_pattern.png");
+            background-size: cover;
+            border-radius: 15px;
+            padding:40px 20px;
+        }
+        
+        .menu-items { 
+            display: flex; 
+            flex-wrap: wrap; 
+            justify-content: center; 
+            gap: 20px; 
+        }
+        .card { 
+            background:white; 
+            padding:20px; 
+            border-radius:10px; 
+            box-shadow:0 4px 10px rgba(0,0,0,0.1); 
+            text-align:center;
+            flex: 0 0 250px; 
+        }
+
+        .card h3 { color:#b71c1c; }
+        .prices { margin:10px 0; font-size:0.9em; }
+        .prices p { margin:3px 0; }
+        
+        .product-controls {
+            margin-top: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            align-items: center;
+        }
+        .product-controls select {
+            padding: 8px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+            width: 100%; 
+            max-width: 180px;
+            text-align: center;
+            background-color: #f5f5dc;
+            font-weight: bold;
+        }
+        .btn-add-cart {
+            margin-top:5px;
+            display:inline-block;
+            padding:8px 15px;
+            background:#6d4c41; 
+            color:white;
+            border-radius:8px;
+            text-decoration:none;
+            font-weight:bold;
+            cursor: pointer; 
+            width: 100%;
+            max-width: 180px;
+        }
+        .btn-add-cart:hover { background:#4e342e; }
+
+        .promos { background:#ffe0b2; border:2px dashed #b71c1c; padding:20px; border-radius:10px; margin-top:30px; }
+        .promos h3 { color:#b71c1c; text-align:center; }
+
+        .btn-whatsapp {
+            display:inline-block;
+            width:60px; height:60px;
+            background:#25d366 url("https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg") center/60% no-repeat;
+            border-radius:50%;
+            margin-top: 20px;
+        }
+        footer { background:#6d4c41; color: #f5f5dc; text-align:center; padding:15px; margin-top:40px; }
+        
+        .bienvenida { 
+            text-align: center; 
+            margin-top: 50px; 
+            padding: 50px;
+            border: 3px solid #b71c1c;
+            border-radius: 15px;
+            background: #fff;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        } 
+        .bienvenida h3 { color: #b71c1c; margin-bottom: 20px; font-size:2.5em; }
+        .bienvenida p { color: #6d4c41; font-size: 1.4em; }
+
+        .combo-control {
+            margin-bottom: 15px;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            background-color: #fffaf0;
+        }
+        .combo-control label {
+            display: block;
+            font-weight: bold;
+            color: #6d4c41;
+            margin-bottom: 5px;
+        }
+        .combo-control select {
+            width: 100%;
+            padding: 10px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+            box-sizing: border-box;
+            font-size: 1em;
+        }
+
+        .quantity-controls button {
+            background-color: #b71c1c; 
+            color: white; 
+            border: none; 
+            border-radius: 4px;
+            width: 25px; 
+            height: 25px; 
+            cursor: pointer; 
+            font-weight: bold;
+            line-height: 1;
+            padding: 0;
+            margin: 0 5px;
+            transition: background-color 0.2s;
+        }
+
+        .quantity-controls button:hover {
+            background-color: #8d1616;
+        }
+
+        .quantity-controls {
+            display: flex;
+            align-items: center;
+            margin-right: 15px;
+        }
+
+        .quantity-display {
+            font-weight: bold;
+            width: 20px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body onload="loadPage('inicio')"> 
+    <header class="animate_animated animate_fadeInDown">
+        <h1><i class="fas fa-pizza-slice"></i> Pizzería Los de la H</h1>
+        <p>Auténtico sabor casero en cada rebanada</p>
+    </header>
+    <nav>
+        <a onclick="loadPage('inicio')">Inicio</a>
+        <a onclick="loadPage('menu')">Menú</a>
+        <a onclick="loadPage('nosotros')">Nosotros</a>
+        <a onclick="loadPage('contacto')">Contacto</a>
+    </nav>
+
+    <div id="content">
+        </div>
+
+    <footer>
+        <p>© 2025 Pizzería Los de la H</p>
+    </footer>
+
+    <div class="floating-cart" id="floating-cart" onclick="showCart()">
+        <i class="fas fa-shopping-cart"></i>
+        <span class="cart-count" id="cart-count-floating">0</span> 
+    </div>
+
+    <script>
+        let menuAlertShown = false;
+        let contactoAlertShown = false;
+        let menuLoadedOnce = false;
+        let cart = [];
+
+        // === PROGRAMACIÓN REACTIVA (EventBus) ===
+        const eventBus = new EventTarget();
+        function emit(event, data) {
+            eventBus.dispatchEvent(new CustomEvent(event, { detail: data }));
+        }
+        function on(event, callback) {
+            eventBus.addEventListener(event, (e) => callback(e.detail));
+        }
+
+        // === DATA DE PRODUCTOS (se omite la lista completa para no saturar, pero va aquí) ===
+        const pizzas = [
+            { name: 'Pizza Margarita', size: 'Familiar', value: 170 },
+            { name: 'Pizza Pepperoni', size: 'Familiar', value: 190 },
+            { name: 'Pizza Hawaiana', size: 'Familiar', value: 200 },
+            { name: 'Pizza Cuatro Quesos', size: 'Familiar', value: 220 },
+            { name: 'Pizza Mexicana', size: 'Familiar', value: 210 },
+            { name: 'Pizza al Pastor', size: 'Familiar', value: 220 },
+            { name: 'Pizza de Champiñones', size: 'Familiar', value: 195 },
+            { name: 'Pizza de Carnes Frías', size: 'Familiar', value: 240 },
+            { name: 'Pizza Vegetariana', size: 'Familiar', value: 200 },
+            { name: 'Pizza Texas BBQ', size: 'Familiar', value: 240 },
+        ];
+        const pizzasMedianas = [
+            { name: 'Pizza Margarita', size: 'Mediana', value: 110 },
+            { name: 'Pizza Pepperoni', size: 'Mediana', value: 125 },
+            { name: 'Pizza Hawaiana', size: 'Mediana', value: 135 },
+            { name: 'Pizza Cuatro Quesos', size: 'Mediana', value: 150 },
+            { name: 'Pizza Mexicana', size: 'Mediana', value: 145 },
+            { name: 'Pizza al Pastor', size: 'Mediana', value: 150 },
+            { name: 'Pizza de Champiñones', size: 'Mediana', value: 130 },
+            { name: 'Pizza de Carnes Frías', size: 'Mediana', value: 160 },
+            { name: 'Pizza Vegetariana', size: 'Mediana', value: 140 },
+            { name: 'Pizza Texas BBQ', size: 'Mediana', value: 170 },
+        ];
+        const pizzasChicas = [
+            { name: 'Pizza Margarita', size: 'Chica', value: 80 },
+            { name: 'Pizza Pepperoni', size: 'Chica', value: 90 },
+            { name: 'Pizza Hawaiana', size: 'Chica', value: 95 },
+            { name: 'Pizza Cuatro Quesos', size: 'Chica', value: 110 },
+            { name: 'Pizza Mexicana', size: 'Chica', value: 100 },
+            { name: 'Pizza al Pastor', size: 'Chica', value: 110 },
+            { name: 'Pizza de Champiñones', size: 'Chica', value: 90 },
+            { name: 'Pizza de Carnes Frías', size: 'Chica', value: 120 },
+            { name: 'Pizza Vegetariana', size: 'Chica', value: 95 },
+            { name: 'Pizza Texas BBQ', size: 'Chica', value: 140 },
+        ];
+
+        const refrescos2L = [
+            { name: 'Coca-Cola', size: '2 L', value: 50 },
+            { name: 'Sprite', size: '2 L', value: 50 },
+            { name: 'Fanta', size: '2 L', value: 50 },
+        ];
+        const refrescos600ml = [
+            { name: 'Coca-Cola', size: '600 ml', value: 30 },
+            { name: 'Sprite', size: '600 ml', value: 30 },
+            { name: 'Fanta', size: '600 ml', value: 30 },
+            { name: 'Agua Mineral', size: '600 ml', value: 20 },
+        ];
+        const refrescosLata = [
+            { name: 'Coca-Cola', size: 'Lata 355ml', value: 20 },
+            { name: 'Sprite', size: 'Lata 355ml', value: 20 },
+            { name: 'Fanta', size: 'Lata 355ml', value: 20 },
+        ];
+
+        function generateOptions(items) {
+            let options = '<option value="">--- Selecciona ---</option>';
+            items.forEach(item => {
+                options += `<option value="${item.name}|${item.size}|${item.value}">${item.name} (${item.size})</option>`;
+            });
+            return options;
+        }
+
+        // === LÓGICA DEL CARRITO (Se mantiene igual) ===
+        function updateCartCount() {
+            const totalItems = cart.filter(item => item.price > 0).reduce((sum, item) => sum + item.quantity, 0);
+            const floatingCountElement = document.getElementById('cart-count-floating');
+            if (floatingCountElement) {
+                floatingCountElement.innerText = totalItems;
+            }
+        }
+
+        function addToCart(name, price, quantity = 1) {
+            const existingItem = cart.find(item => item.name === name && item.price === price);
+            if (existingItem) {
+                existingItem.quantity += quantity;
+            } else {
+                cart.push({ name, price, quantity });
+            }
+            updateCartCount();
+            
+            if (price > 0) {
+                Swal.fire({
+                    toast: true,
+                    position: 'top-end',
+                    icon: 'success',
+                    title: `${name} ($${price}) agregado al carrito.`,
+                    showConfirmButton: false,
+                    timer: 1500
+                });
+            }
+            emit("cartUpdated", cart);
+        }
+        
+        function addPizzaToCart(selectId) {
+            const selectElement = document.getElementById(selectId);
+            const price = parseFloat(selectElement.value);
+
+            if (isNaN(price) || price === 0) {
+                Swal.fire("¡Espera!", "Por favor, selecciona un tamaño para tu pizza.", "warning");
+                return;
+            }
+
+            const sizeText = selectElement.options[selectElement.selectedIndex].text;
+            const cardElement = selectElement.closest('.card');
+            
+            let basePizzaName = "Pizza Desconocida";
+            if (cardElement) {
+            // ... dentro de addPizzaToCart
+ const pizzaNameElement = cardElement.querySelector('h3');
+ if (pizzaNameElement) { // ✅ Corregido a pizzaNameElement
+ basePizzaName = pizzaNameElement.textContent
+ .replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]|\u2600-\u27BF|\u1F000-\u1FFFF/g, '') 
+ .trim();
+ }
+// ...
+            }
+            
+            const sizeMatch = sizeText.match(/^([^(]+)/); 
+            const sizeOnly = sizeMatch ? sizeMatch[0].trim() : 'Tamaño Desconocido'; 
+            
+            const productName = `${basePizzaName} - ${sizeOnly}`;
+            
+            addToCart(productName, price); 
+            selectElement.value = "";
+        }
+        
+        function increaseQuantity(index) {
+            if (cart[index] && cart[index].price > 0) { 
+                cart[index].quantity++;
+            } else if (cart[index] && cart[index].name.startsWith('Combo')) {
+                cart[index].quantity++;
+                
+                let detailsToAdd = [];
+                for (let i = index + 1; i < cart.length; i++) {
+                    if (cart[i].price === 0 && cart[i].name.startsWith('-- Incluye:')) {
+                        detailsToAdd.push(cart[i]);
+                    } else {
+                        break; 
+                    }
+                }
+
+                if (detailsToAdd.length > 0) {
+                    let insertIndex = index + 1;
+                    while (insertIndex < cart.length && cart[insertIndex].price === 0) {
+                        insertIndex++;
+                    }
+                    detailsToAdd.forEach(detail => {
+                        cart.splice(insertIndex, 0, { name: detail.name, price: detail.price, quantity: 1 });
+                        insertIndex++;
+                    });
+                }
+            }
+            updateCartCount();
+            showCart(); 
+            emit("cartUpdated", cart);
+        }
+
+        function decreaseQuantity(index) {
+            if (cart[index].quantity > 1) {
+                cart[index].quantity--;
+                
+                if (cart[index].name.startsWith('Combo')) {
+                    let detailsRemoved = 0;
+                    for (let i = index + 1; i < cart.length; i++) {
+                        if (cart[i].price === 0 && cart[i].name.startsWith('-- Incluye:')) {
+                            cart.splice(i, 1);
+                            detailsRemoved++;
+                            i--; 
+                            if (detailsRemoved >= 4) break; 
+                        }
+                    }
+                }
+
+            } else {
+                removeItemFromCart(index);
+                return; 
+            }
+            updateCartCount();
+            showCart(); 
+            emit("cartUpdated", cart);
+        }
+
+        function removeItemFromCart(index) {
+            const item = cart[index];
+            
+            if (item.name.startsWith('Combo')) {
+                cart.splice(index, 1); 
+                
+                let i = index;
+                while (i < cart.length) {
+                    if (cart[i].price === 0 && cart[i].name.startsWith('-- Incluye:')) {
+                         cart.splice(i, 1);
+                    } else {
+                        break; 
+                    }
+                }
+            } else {
+                cart.splice(index, 1);
+            }
+            
+            updateCartCount();
+            showCart(); 
+            emit("cartUpdated", cart);
+        }
+        
+        function showCart() {
+            if (cart.length === 0) {
+                Swal.fire('🛒 Carrito Vacío', 'Añade algunos productos del menú para comenzar tu pedido.', 'info');
+                return;
+            }
+
+            let total = 0;
+            let cartContent = '<ul style="list-style: none; padding: 0;">';
+            
+            cart.forEach((item, index) => {
+                const itemTotal = item.price * item.quantity;
+                total += itemTotal;
+                
+                if (item.price === 0) {
+                    cartContent += `<li style="padding: 4px 0 4px 20px; color: #6d4c41; font-style: italic; border-bottom: 1px dashed #eee;">${item.name.replace('-- Incluye: ', '👉 ')}</li>`;
+                    return; 
+                }
+
+                cartContent += `
+                    <li style="border-bottom: 1px solid #ccc; padding: 10px 0; display: flex; justify-content: space-between; align-items: center;">
+                        <span style="flex-grow: 1; font-weight: bold;">${item.name}</span>
+                        <div style="display: flex; align-items: center;">
+                            <div class="quantity-controls">
+                                <button onclick="decreaseQuantity(${index})">-</button>
+                                <span class="quantity-display">${item.quantity}</span>
+                                <button onclick="increaseQuantity(${index})">+</button>
+                            </div>
+                            <span style="font-weight: bold; margin-right: 15px; width: 60px; text-align: right;">$${itemTotal.toFixed(2)}</span>
+                            <button onclick="removeItemFromCart(${index})" style="background-color: #f44336; color: white; border: none; border-radius: 50%; width: 25px; height: 25px; cursor: pointer; line-height: 1; padding: 0; flex-shrink: 0;">&times;</button>
+                        </div>
+                    </li>`;
+            });
+            cartContent += '</ul>';
+
+            const footerContent = `
+                <hr style="border-top: 2px dashed #b71c1c;">
+                <p style="font-size: 1.2em; font-weight: bold; text-align: right; color: #b71c1c;">Total: $${total.toFixed(2)}</p>
+                <div style="display: flex; justify-content: space-between; margin-top: 20px;">
+                    <button class="swal2-styled" onclick="clearCart()" style="background-color: #f44336; color: white;">Vaciar Carrito</button>
+                    <button class="swal2-confirm swal2-styled" onclick="generateTicket()" style="background-color: #25d366;">Generar Ticket</button>
+                </div>
+            `;
+
+            Swal.fire({
+                title: '🛒 Tu Pedido',
+                html: cartContent,
+                footer: footerContent,
+                showCancelButton: false,
+                showConfirmButton: false,
+                customClass: {
+                    footer: 'swal2-footer-custom'
+                }
+            });
+        }
+        
+        function clearCart() {
+            cart = [];
+            updateCartCount();
+            Swal.close();
+            Swal.fire('✅ Carrito Vaciado', 'Tu carrito está limpio.', 'success');
+            emit("cartCleared");
+        }
+
+        function generateTicket() {
+            if (cart.length === 0) {
+                Swal.fire('⚠️ Error', 'El carrito está vacío, no se puede generar un ticket.', 'warning');
+                return;
+            }
+
+            let total = 0;
+            let ticketDetails = '';
+            let whatsappMessage = "¡Hola! Mi pedido es:\n\n";
+
+            cart.forEach(item => {
+                const itemTotal = item.price * item.quantity;
+                total += itemTotal;
+                
+                let detailLine;
+                if (item.price === 0) {
+                    detailLine = `  ${item.name}\n`; 
+                    whatsappMessage += ` ${item.name.replace('-- Incluye: ', '👉 ')}\n`;
+                } else {
+                    detailLine = `${item.quantity}x ${item.name} @ $${item.price.toFixed(2)} = $${itemTotal.toFixed(2)}\n`;
+                    whatsappMessage += `- ${item.quantity}x ${item.name} ($${itemTotal.toFixed(2)})\n`;
+                }
+                ticketDetails += detailLine;
+            });
+
+            const finalTicket = `
+========================================
+ PIZZERÍA LOS DE LA H - TICKET DE VENTA
+========================================
+Fecha: ${new Date().toLocaleDateString('es-ES')}
+Hora: ${new Date().toLocaleTimeString('es-ES')}
+----------------------------------------
+DETALLE:
+----------------------------------------
+${ticketDetails}
+----------------------------------------
+TOTAL: $${total.toFixed(2)}
+========================================
+Gracias por tu compra. ¡Vuelve pronto!
+            `;
+
+            whatsappMessage += `\nTotal a pagar: $${total.toFixed(2)}\n\n`;
+            whatsappMessage += "Por favor, confírmenme el total y la dirección de envío.";
+
+            Swal.close();
+
+            Swal.fire({
+                title: '🧾 Ticket Generado',
+                html: `<pre style="text-align: left; background: #f9f9f9; padding: 10px; border: 1px dashed #6d4c41; overflow-x: auto;">${finalTicket}</pre>`,
+                icon: 'success',
+                showCancelButton: true,
+                confirmButtonText: 'Enviar por WhatsApp',
+                cancelButtonText: 'Imprimir/Cerrar',
+                allowOutsideClick: false
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    const whatsappUrl = `https://wa.me/527444553875?text=${encodeURIComponent(whatsappMessage)}`;
+                    window.open(whatsappUrl, '_blank');
+                }
+                clearCart();
+            });
+        }
+        
+        function showComboModal(comboType) {
+            let title, description, htmlContent, price, requiredFields;
+
+            // ... (Lógica de showComboModal, que se mantiene igual)
+            if (comboType === 'Familiar') {
+                title = '👨‍👩‍👧‍👦 Configurar Combo Familiar';
+                description = 'Incluye: **1 Pizza Familiar** a elegir y **2 Refrescos de 2 Litros** a elegir.';
+                price = 280;
+                htmlContent = `<div class="combo-control"><label for="pizza1">Elige tu Pizza Familiar:</label><select id="pizza1">${generateOptions(pizzas)}</select></div><div class="combo-control"><label for="refresco1">Elige Refresco 1 (2 Litros):</label><select id="refresco1">${generateOptions(refrescos2L)}</select></div><div class="combo-control"><label for="refresco2">Elige Refresco 2 (2 Litros):</label><select id="refresco2">${generateOptions(refrescos2L)}</select></div>`;
+                requiredFields = ['pizza1', 'refresco1', 'refresco2'];
+            } else if (comboType === 'Pareja') {
+                title = '🧑‍🤝‍👩 Configurar Combo Pareja';
+                description = 'Incluye: **2 Pizzas Medianas** a elegir y **2 Refrescos de 600 ml** a elegir.';
+                price = 240;
+                htmlContent = `<div class="combo-control"><label for="pizza1">Elige Pizza 1 (Mediana):</label><select id="pizza1">${generateOptions(pizzasMedianas)}</select></div><div class="combo-control"><label for="pizza2">Elige Pizza 2 (Mediana):</label><select id="pizza2">${generateOptions(pizzasMedianas)}</select></div><div class="combo-control"><label for="refresco1">Elige Refresco 1 (600 ml):</label><select id="refresco1">${generateOptions(refrescos600ml)}</select></div><div class="combo-control"><label for="refresco2">Elige Refresco 2 (600 ml):</label><select id="refresco2">${generateOptions(refrescos600ml)}</select></div>`;
+                requiredFields = ['pizza1', 'pizza2', 'refresco1', 'refresco2'];
+            } else if (comboType === 'Individual') {
+                title = '👨 Configurar Combo Individual';
+                description = 'Incluye: **1 Pizza Chica** a elegir y **1 Refresco Lata** a elegir.';
+                price = 100;
+                htmlContent = `<div class="combo-control"><label for="pizza1">Elige tu Pizza Chica:</label><select id="pizza1">${generateOptions(pizzasChicas)}</select></div><div class="combo-control"><label for="refresco1">Elige tu Refresco (Lata):</label><select id="refresco1">${generateOptions(refrescosLata)}</select></div>`;
+                requiredFields = ['pizza1', 'refresco1'];
+            }
+
+            Swal.fire({
+                title: title,
+                html: `<p style="font-style: italic; color: #b71c1c; font-weight: 500;">${description}</p><h3 style="color: #6d4c41; margin-top: 10px;">Precio: <strong style="font-size: 1.4em;">$${price}</strong></h3><hr style="border-top: 1px solid #ccc;"><form id="comboForm">${htmlContent}</form>`,
+                focusConfirm: false,
+                showCancelButton: true,
+                confirmButtonText: 'Añadir Combo al Carrito',
+                cancelButtonText: 'Cancelar',
+                preConfirm: () => {
+                    const selections = {};
+                    let allSelected = true;
+                    requiredFields.forEach(fieldId => {
+                        const select = Swal.getPopup().querySelector(`#${fieldId}`);
+                        if (!select.value) { allSelected = false; }
+                        selections[fieldId] = select.value; 
+                    });
+                    if (!allSelected) {
+                        Swal.showValidationMessage('⚠️ Por favor, selecciona todos los elementos del combo.');
+                        return false; 
+                    }
+                    return selections;
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    const selections = result.value;
+                    addToCart(`Combo ${comboType}`, price);
+                    Object.values(selections).forEach(itemValue => {
+                        const [name, size] = itemValue.split('|');
+                        addToCart(`-- Incluye: ${name} (${size})`, 0, 1); 
+                    });
+                    Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: `Combo ${comboType} configurado y añadido.`, showConfirmButton: false, timer: 2000 });
+                }
+            });
+        }
+
+        // ... (funciones loadMenuAsync, toggleFloatingCart, que se mantienen iguales)
+        function simulateLoadProgress(duration = 2000) {
+            let progress = 0;
+            const intervalTime = 100;
+            const totalSteps = duration / intervalTime;
+            const increment = 100 / totalSteps;
+
+            const timer = setInterval(() => {
+                progress += increment;
+                if (progress >= 100) {
+                    clearInterval(timer);
+                    progress = 100;
+                }
+                const progressText = `Cargando Menú... ${Math.min(100, Math.round(progress))}%`;
+                if (Swal.isVisible()) { Swal.update({ text: progressText }); }
+            }, intervalTime);
+            return timer;
+        }
+
+        async function loadMenuAsync() {
+            if (menuLoadedOnce) { return Promise.resolve("Menú cargado previamente"); }
+            Swal.fire({ title: "Cargando Menú...", text: "0%", icon: "info", showConfirmButton: false, timerProgressBar: false, allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+            const progressTimer = simulateLoadProgress(2000); 
+
+            const data = await new Promise((resolve) => {
+                setTimeout(() => {
+                    clearInterval(progressTimer); 
+                    menuLoadedOnce = true;
+                    Swal.close(); 
+                    resolve("✅ Datos de menú cargados");
+                }, 2000);
+            });
+            emit("menuLoaded", data);
+            return data;
+        }
+
+        function toggleFloatingCart(isVisible) {
+            const cartElement = document.getElementById('floating-cart');
+            if (cartElement) {
+                if (isVisible) {
+                    cartElement.style.opacity = 1;
+                    cartElement.style.transform = 'scale(1)';
+                } else {
+                    cartElement.style.opacity = 0;
+                    cartElement.style.transform = 'scale(0.8)';
+                }
+            }
+        }
+
+        // === RENDERIZADO DE PÁGINAS (Se mantiene igual) ===
+        function loadPage(page) {
+            let content = document.getElementById("content");
+
+            if (page === "menu") {
+                toggleFloatingCart(true); 
+            } else {
+                toggleFloatingCart(false); 
+            }
+
+            if (page === "inicio") {
+                content.innerHTML = `<section class="section bienvenida animate_animated animate_zoomIn"><h3>¡Bienvenido a Pizzería Los de la H! 🍕</h3><p>Fresca, artesanal y hecha con el auténtico sabor casero.</p><p>¡Explora nuestro menú y arma tu pedido!</p></section>`;
+                emit("pageChanged", "inicio"); 
+            }
+            else if (page === "menu")  {
+                loadMenuAsync().then(() => { 
+                    content.innerHTML =  `
+                    <section class="section menu-section">
+                        <h2 style="text-align:center; color:#b71c1c;">🎉 Promociones y Combos Destacados 🎉</h2>
+                        
+                        <div class="promos" style="margin-top: 10px; margin-bottom: 40px;">
+                            <h3>🔥 Promociones de Miércoles 🔥</h3>
+                            <p>👉 **2x1** en todas las pizzas medianas</p>
+                            <p>👉 Pizza Familiar + Refresco de 2L a solo **$230**</p>
+                            <p>👉 Mitad de precio en la Pizza Vegetariana</p>
+                        </div>
+
+                        <h2 style="text-align:center; color:#b71c1c;">Combos Especiales</h2>
+                        <div class="menu-items">
+                            <div class="card">
+                                <h3>Combo Familiar👨‍👩‍👧‍👦</h3>
+                                <p>1 Pizza Familiar + 2 Refrescos de 2L</p>
+                                <div class="prices"><p><strong>$280</strong></p></div>
+                                <button class="btn-add-cart" onclick="showComboModal('Familiar')">Personalizar y Agregar</button>
+                            </div>
+
+                            <div class="card">
+                                <h3>Combo Pareja🧑‍🤝‍👩</h3>
+                                <p>2 Pizzas Medianas + 2 Refrescos de 600 ml</p>
+                                <div class="prices"><p><strong>$240</strong></p></div>
+                                <button class="btn-add-cart" onclick="showComboModal('Pareja')">Personalizar y Agregar</button>
+                            </div>
+
+                            <div class="card">
+                                <h3>Combo Individual👨</h3>
+                                <p>1 Pizza Chica + 1 Refresco Lata</p>
+                                <div class="prices"><p><strong>$100</strong></p></div>
+                                <button class="btn-add-cart" onclick="showComboModal('Individual')">Personalizar y Agregar</button>
+                            </div>
+                        </div>
+
+                        <h2 style="text-align:center; color:#b71c1c; margin-top:40px;">Menú de Pizzas🍕</h2>
+                        <div class="menu-items">
+                            
+                            <div class="card">
+                                <h3>Pizza Margarita☀</h3>
+                                <p>Salsa de tomate, mozzarella y albahaca.</p>
+                                <div class="prices"><p>Chica: $80</p><p>Mediana: $110</p><p>Grande: $140</p><p>Familiar: $170</p></div>
+                                <div class="product-controls"><select id="pizza-margarita"><option value="">Selecciona un tamaño</option><option value="80">Chica ($80)</option><option value="110">Mediana ($110)</option><option value="140">Grande ($140)</option><option value="170">Familiar ($170)</option></select><button class="btn-add-cart" onclick="addPizzaToCart('pizza-margarita')">Agregar al Carrito</button></div>
+                            </div>
+                            <div class="card">
+                                <h3>Pizza Pepperoni🔴</h3>
+                                <p>Doble queso y pepperoni.</p>
+                                <div class="prices"><p>Chica: $90</p><p>Mediana: $125</p><p>Grande: $160</p><p>Familiar: $190</p></div>
+                                <div class="product-controls"><select id="pizza-pepperoni"><option value="">Selecciona un tamaño</option><option value="90">Chica ($90)</option><option value="125">Mediana ($125)</option><option value="160">Grande ($160)</option><option value="190">Familiar ($190)</option></select><button class="btn-add-cart" onclick="addPizzaToCart('pizza-pepperoni')">Agregar al Carrito</button></div>
+                            </div>
+                            <div class="card">
+                                <h3>Pizza Hawaiana🍍</h3>
+                                <p>Jamón, piña y mozzarella.</p>
+                                <div class="prices"><p>Chica: $95</p><p>Mediana: $135</p><p>Grande: $170</p><p>Familiar: $200</p></div>
+                                <div class="product-controls"><select id="pizza-hawaiana"><option value="">Selecciona un tamaño</option><option value="95">Chica ($95)</option><option value="135">Mediana ($135)</option><option value="170">Grande ($170)</option><option value="200">Familiar ($200)</option></select><button class="btn-add-cart" onclick="addPizzaToCart('pizza-hawaiana')">Agregar al Carrito</button></div>
+                            </div>
+                            <div class="card">
+                                <h3>Pizza Cuatro Quesos🧀</h3>
+                                <p>Mozzarella, gorgonzola, parmesano y provolone.</p>
+                                <div class="prices"><p>Chica: $110</p><p>Mediana: $150</p><p>Grande: $180</p><p>Familiar: $220</p></div>
+                                <div class="product-controls"><select id="pizza-cuatro-quesos"><option value="">Selecciona un tamaño</option><option value="110">Chica ($110)</option><option value="150">Mediana ($150)</option><option value="180">Grande ($180)</option><option value="220">Familiar ($220)</option></select><button class="btn-add-cart" onclick="addPizzaToCart('pizza-cuatro-quesos')">Agregar al Carrito</button></div>
+                            </div>
+                             <div class="card">
+                                <h3>Pizza Mexicana🫑</h3>
+                                <p>Carne molida, jalapeños, cebolla y queso.</p>
+                                <div class="prices"><p>Chica: $100</p><p>Mediana: $145</p><p>Grande: $180</p><p>Familiar: $210</p></div>
+                                <div class="product-controls"><select id="pizza-mexicana"><option value="">Selecciona un tamaño</option><option value="100">Chica ($100)</option><option value="145">Mediana ($145)</option><option value="180">Grande ($180)</option><option value="210">Familiar ($210)</option></select><button class="btn-add-cart" onclick="addPizzaToCart('pizza-mexicana')">Agregar al Carrito</button></div>
+                            </div>
+                            <div class="card">
+                                <h3>Pizza al Pastor🌮</h3>
+                                <p>Carne al pastor, piña, cebolla morada y cilantro.</p>
+                                <div class="prices"><p>Chica: $110</p><p>Mediana: $150</p><p>Grande: $185</p><p>Familiar: $220</p></div>
+                                <div class="product-controls"><select id="pizza-pastor"><option value="">Selecciona un tamaño</option><option value="110">Chica ($110)</option><option value="150">Mediana ($150)</option><option value="185">Grande ($185)</option><option value="220">Familiar ($220)</option></select><button class="btn-add-cart" onclick="addPizzaToCart('pizza-pastor')">Agregar al Carrito</button></div>
+                            </div>
+                            <div class="card">
+                                <h3>Pizza de Champiñones🍄</h3>
+                                <p>Base de queso mozzarella con champiñones frescos.</p>
+                                <div class="prices"><p>Chica: $90</p><p>Mediana: $130</p><p>Grande: $165</p><p>Familiar: $195</p></div>
+                                <div class="product-controls"><select id="pizza-champinones"><option value="">Selecciona un tamaño</option><option value="90">Chica ($90)</option><option value="130">Mediana ($130)</option><option value="165">Grande ($165)</option><option value="195">Familiar ($195)</option></select><button class="btn-add-cart" onclick="addPizzaToCart('pizza-champinones')">Agregar al Carrito</button></div>
+                            </div>
+                            <div class="card">
+                                <h3>Pizza de Carnes Frías🥩</h3>
+                                <p>Jamón, pepperoni, salami y tocino.</p>
+                                <div class="prices"><p>Chica: $120</p><p>Mediana: $160</p><p>Grande: $200</p><p>Familiar: $240</p></div>
+                                <div class="product-controls"><select id="pizza-carnes-frias"><option value="">Selecciona un tamaño</option><option value="120">Chica ($120)</option><option value="160">Mediana ($160)</option><option value="200">Grande ($200)</option><option value="240">Familiar ($240)</option></select><button class="btn-add-cart" onclick="addPizzaToCart('pizza-carnes-frias')">Agregar al Carrito</button></div>
+                            </div>
+                            <div class="card">
+                                <h3>Pizza Vegetariana🥬</h3>
+                                <p>Pimientos, champiñones, cebolla, aceitunas negras y mozzarella.</p>
+                                <div class="prices"><p>Chica: $95</p><p>Mediana: $140</p><p>Grande: $170</p><p>Familiar: $200</p></div>
+                                <div class="product-controls"><select id="pizza-vegetariana"><option value="">Selecciona un tamaño</option><option value="95">Chica ($95)</option><option value="140">Mediana ($140)</option><option value="170">Grande ($170)</option><option value="200">Familiar ($200)</option></select><button class="btn-add-cart" onclick="addPizzaToCart('pizza-vegetariana')">Agregar al Carrito</button></div>
+                            </div>
+                            <div class="card">
+                                <h3>Pizza Texas BBQ🥓</h3>
+                                <p>Queso mozzarella, bacon crispy, bacon, pollo a la parrilla, ternera, salsa BBQ, queso chedar.</p>
+
+                                <div class="prices"><p>Chica: $140</p><p>Mediana: $170</p><p>Grande: $200</p><p>Familiar: $240</p></div>
+                                <div class="product-controls"><select id="pizza-texas-bbq"><option value="">Selecciona un tamaño</option><option value="140">Chica ($140)</option><option value="170">Mediana ($170)</option><option value="200">Grande ($200)</option><option value="240">Familiar ($240)</option></select><button class="btn-add-cart" onclick="addPizzaToCart('pizza-texas-bbq')">Agregar al Carrito</button></div>
+                            </div>
+                        </div>
+                                
+                        <h2 style="text-align:center; color:#b71c1c; margin-top:40px;">Menú de Refrescos</h2>
+                        <div class="menu-items">
+                            <div class="card">
+                                <h3>Coca-Cola</h3>
+                                <div class="prices"><p>Lata (355 ml): $20</p><p>Botella 600 ml: $30</p><p>Botella 2 L: $50</p></div>
+                                <div class="product-controls"><button class="btn-add-cart" onclick="addToCart('Coca-Cola (Lata 355ml)', 20)">Agregar (Lata $20)</button><button class="btn-add-cart" onclick="addToCart('Coca-Cola (600ml)', 30)">Agregar (600ml $30)</button><button class="btn-add-cart" onclick="addToCart('Coca-Cola (2L)', 50)">Agregar (2L $50)</button></div>
+                            </div>
+                            <div class="card">
+                                <h3>Sprite</h3>
+                                <div class="prices"><p>Lata (355 ml): $20</p><p>Botella 600 ml: $30</p><p>Botella 2 L: $50</p></div>
+                                <div class="product-controls"><button class="btn-add-cart" onclick="addToCart('Sprite (Lata 355ml)', 20)">Agregar (Lata $20)</button><button class="btn-add-cart" onclick="addToCart('Sprite (600ml)', 30)">Agregar (600ml $30)</button><button class="btn-add-cart" onclick="addToCart('Sprite (2L)', 50)">Agregar (2L $50)</button></div>
+                            </div>
+                            <div class="card">
+                                <h3>Fanta</h3>
+                                <div class="prices"><p>Lata (355 ml): $20</p><p>Botella 600 ml: $30</p><p>Botella 2 L: $50</p></div>
+                                <div class="product-controls"><button class="btn-add-cart" onclick="addToCart('Fanta (Lata 355ml)', 20)">Agregar (Lata $20)</button><button class="btn-add-cart" onclick="addToCart('Fanta (600ml)', 30)">Agregar (600ml $30)</button><button class="btn-add-cart" onclick="addToCart('Fanta (2L)', 50)">Agregar (2L $50)</button></div>
+                            </div>
+                            <div class="card">
+                                <h3>Agua Mineral</h3>
+                                <div class="prices"><p>Botella 600 ml: $20</p><p>Botella 1.5 L: $35</p></div>
+                                <div class="product-controls"><button class="btn-add-cart" onclick="addToCart('Agua Mineral (600ml)', 20)">Agregar (600ml $20)</button><button class="btn-add-cart" onclick="addToCart('Agua Mineral (1.5L)', 35)">Agregar (1.5L $35)</button></div>
+                            </div>
+                        </div>
+                    </section>
+                `;
+
+                if (!menuAlertShown) {
+                    Swal.fire("🍕 Menú cargado", "Elige el tamaño de tu pizza y agrégala al carrito.", "success");
+                    menuAlertShown = true;
+                }
+
+                emit("pageChanged", "menu");
+                });
+            }
+
+            else if (page === "nosotros") {
+                content.innerHTML = `<section class="section animate_animated animate_fadeInUp"><h2><i class="fas fa-users"></i> Sobre Nosotros</h2><p>En Pizzería Los de la H llevamos más de 20 años preparando pizzas artesanales con ingredientes frescos, recetas variadas y el mejor ambiente familiar.</p></section>`;
+                emit("pageChanged", "nosotros");
+            }
+
+            else if (page === "contacto") {
+                content.innerHTML = `<section class="section animate_animated animate_fadeInUp"><h2><i class="fas fa-phone"></i> Contacto</h2><p>📍 Boulevard Las Naciones No. 34, Granja del Marqués, Acapulco, Guerrero</p><p>⏰ Lunes a Domingo: 12:00 - 21:00 hrs</p><p>📞 ¡Llámanos ya! 744 455 3875</p><a class="btn-whatsapp" href="https://wa.me/527444385575?text=Hola%20quiero%20hacer%20un%20pedido%20" target="_blank"></a><div id="map" style="height:300px; margin-top:20px; border-radius:10px;"></div></section>`;
+                if (!contactoAlertShown) {
+                    Swal.fire("Nuestra ubicación", "¡Contáctenos ya!", "success");
+                    contactoAlertShown = true;
+                }
+                setTimeout(() => {
+                    let map = L.map('map').setView([16.8531, -99.8246], 14);
+                    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap contributors'}).addTo(map);
+                    L.marker([16.8531, -99.8246]).addTo(map).bindPopup("📍 Pizzería Los de la H").openPopup();
+                }, 100);
+                emit("pageChanged", "contacto");
+            }
+        }
+
+        // === EVENTOS REACTIVOS Y LÓGICA INICIAL ===
+
+        on("menuLoaded", (msg) => { console.log("Evento reactivo recibido:", msg); });
+        on("pageChanged", (page) => { console.log("Página actual:", page); });
+        on("cartUpdated", (cart) => { console.log("Carrito actualizado:", cart); });
+        on("cartCleared", () => { console.log("Carrito vaciado"); });
+
+        // ... (código anterior)
+
+        // 🟢 REGISTRO DEL SERVICE WORKER (PWA - OFFLINE)
+        if ('serviceWorker' in navigator) {
+          window.addEventListener('load', () => {
+            navigator.serviceWorker.register('/service-worker.js')
+              .then((registration) => {
+                console.log('Service Worker registrado con éxito:', registration);
+              })
+              .catch((error) => {
+                console.log('Fallo el registro del Service Worker:', error);
+              });
+          });
+        }
+        
+        window.onload = () => {
+            // 1. Mostrar el contenido de la página de inicio (La Bienvenida)
+            loadPage('inicio'); 
+            
+            // 2. Mostrar la alerta de bienvenida (SweetAlert)
+            Swal.fire({
+                title: "¡Bienvenido!",
+                text: "Disfruta de la mejor pizza de la ciudad 🍕",
+                icon: "success",
+                confirmButtonText: "¡Vamos!"
+            });
+            
+            // 3. Inicializar el carrito
+            updateCartCount(); 
+            toggleFloatingCart(false); 
+        };
+    </script>
+</body>
+</html
